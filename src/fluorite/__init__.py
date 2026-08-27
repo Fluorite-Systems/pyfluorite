@@ -1,4 +1,5 @@
-from .include.app import Application
+from .app import Application
+from . import widgets
 
 
-__all__ = ["Application"]
+__all__ = ["Application", "widgets"]
