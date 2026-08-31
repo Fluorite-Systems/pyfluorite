@@ -8,3 +8,7 @@ class Entry(Widget):
         self.type = "entry"
 
         self._setup()
+
+    def set_text(self, text: str):
+
+        self._call_method("set_text", text=text)
