@@ -62,6 +62,14 @@ class Widget:
         self._call_method("set_width", width=size[0])
         self._call_method("set_height", height=size[1])
 
+    def set_width(self, width: int):
+
+        self._call_method("set_width", width=width)
+
+    def set_height(self, height: int):
+
+        self._call_method("set_height", height=height)
+
     def clear_children(self):
 
        self._app._vtree._clear_children(self)
