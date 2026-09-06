@@ -82,13 +82,15 @@ class Application(metaclass=SingletonMeta):
 
         self.root_widget = Widget(None, False, self)
 
-    def load_layout(self) -> None:
+    def append_title(self, title: str) -> None:
 
-        ...
-
-    def append_title(self) -> None:
-
-        ...
+        self._socketio.send(
+            {
+                "type": "append_title",
+                "uuid": self.uuid,
+                "title": title     
+            }
+        )
 
     def spawn_effect(self, type: str = "confetti") -> None:
 
@@ -115,7 +117,6 @@ class Application(metaclass=SingletonMeta):
         kwargs = {k: v for k, v in event.items() if k not in ["type", "name"]}
 
         for h in self._event_handlers:
-            print(h.type, h.name)
             if h.type == event["type"] and h.name == event["name"]:
                 if kwargs:
                     h.trigger(**kwargs)
