@@ -7,6 +7,7 @@ from .container import Container
 from .button import Button
 from .radiobutton import RadioButton
 from .checkbox import CheckBox
+from .slider import Slider
 from .label import Label
 from .entry import Entry
 from .icon import Icon
