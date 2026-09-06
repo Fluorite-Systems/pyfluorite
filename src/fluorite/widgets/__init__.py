@@ -1,6 +1,7 @@
 from .widget import Widget
 from .vlayout import VLayout
 from .hlayout import HLayout
+from .flayout import FLayout
 from .stretch import Stretch
 from .container import Container
 from .button import Button
@@ -9,5 +10,7 @@ from .checkbox import CheckBox
 from .label import Label
 from .entry import Entry
 from .icon import Icon
+from .imageview import ImageView
 from .textedit import TextEdit
+from .terminal import Terminal
 from .accelgraphicsview import AccelGraphicsView

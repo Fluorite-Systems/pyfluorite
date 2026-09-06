@@ -2,7 +2,7 @@ from .widget import Widget
 from ..event import Event
 
 
-class CheckBox(Widget):
+class Slider(Widget):
     def __init__(self, parent: Widget, value: int = 0,
                  min_value: int = 0, max_value: int = 0,
                  orientation: str = "hor"):
