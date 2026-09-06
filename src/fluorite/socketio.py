@@ -1,6 +1,8 @@
 import socket
 import json
 import os
+import struct
+from .messagepack import MsgPackEncoder, MsgPackDecoder
 
 
 class SocketIO:
@@ -26,51 +28,54 @@ class SocketIO:
 
         print(data if data["type"] in ["add_children"] else data["type"])
 
-        data = f"{json.dumps(data, ensure_ascii=False)}\x00".encode("utf-8")
-        self.socket.sendall(data)
+        data = MsgPackEncoder.pack(data)
+
+        prefix = struct.pack(">I", len(data))
+
+        self.socket.sendall(prefix + data)
 
         reply = self.receive(True)
         return reply
     
-    def receive(self, blocking: bool = False) -> dict | None:
+    def receive(self, blocking: bool = True) -> dict | None:
+
+        original_blocking = self.socket.getblocking()
 
         try:
 
-            if blocking:
-                self.socket.setblocking(True)
+            self.socket.setblocking(blocking)
 
-            chunks = []
+            data_lenght_b = self.socket.recv(4, socket.MSG_WAITALL)
 
-            while True:
-                data = self.socket.recv(1024)
-                chunks.append(data)
-                if b"\x00" in data:
-                    break
-
-                if not data:
-                    chunks = None
-                    break
-
-            if blocking:
-                self.socket.setblocking(False)
-
-            if chunks == None:
+            if not data_lenght_b:
                 return None
 
-            data = b"".join(chunks).decode("utf-8")
-            datas = data.split("\x00")
-            r = None
+            if len(data_lenght_b) < 4:
+                return None
 
-            for i in datas:
-                if not i:
-                    datas.remove
-                    continue
-                r = json.loads(i)
+            data_lenght = struct.unpack(">I", data_lenght_b)[0]
 
-            return r
+            if not blocking:
+                self.socket.setblocking(True)
+
+            data = self.socket.recv(data_lenght, socket.MSG_WAITALL)
+
+            if len(data) < data_lenght:
+                return None
+
+            return MsgPackDecoder.unpack(data)
 
         except BlockingIOError:
             return {}
 
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return None
+
         except KeyboardInterrupt:
             return None
+
+        finally:
+            try:
+                self.socket.setblocking(original_blocking)
+            except OSError:
+                pass
